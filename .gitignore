@@ -48,3 +48,6 @@ docker/postgres_data/
 # === Vercel CLI (link local) ===
 .vercel
 .env.local
+
+# Chave privada do Firebase (nunca comitar)
+*firebase-adminsdk*.json
