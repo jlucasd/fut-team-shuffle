@@ -1,4 +1,4 @@
-import { lazy } from 'react';
+import { Suspense, lazy } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import { LoginPage } from './pages/LoginPage';
@@ -14,6 +14,9 @@ const AniversariantesPage = lazy(() =>
   import('./pages/AniversariantesPage').then((m) => ({ default: m.AniversariantesPage }))
 );
 const EquipesPage = lazy(() => import('./pages/EquipesPage').then((m) => ({ default: m.EquipesPage })));
+const RedefinirSenhaPage = lazy(() =>
+  import('./pages/RedefinirSenhaPage').then((m) => ({ default: m.RedefinirSenhaPage }))
+);
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
@@ -27,6 +30,14 @@ function App() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      <Route
+        path="/redefinir-senha"
+        element={
+          <Suspense fallback={null}>
+            <RedefinirSenhaPage />
+          </Suspense>
+        }
+      />
       <Route
         path="/"
         element={

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import api from '../lib/api';
 import { loadHomePage } from './lazyPages';
+import { apiErrorMessage, requestPasswordReset } from '../services/authService';
 
 export function LoginPage() {
   // Fetch the next screen while the user types
@@ -14,8 +15,24 @@ export function LoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [resetState, setResetState] = useState<'idle' | 'sending' | 'sent'>('idle');
+  const [resetMessage, setResetMessage] = useState('');
   const login = useAuthStore((state) => state.login);
   const navigate = useNavigate();
+
+  /** "Esqueci minha senha": the server e-mails a one-time link to the owner. */
+  async function handleForgotPassword() {
+    setResetState('sending');
+    setResetMessage('');
+    try {
+      const { email } = await requestPasswordReset();
+      setResetState('sent');
+      setResetMessage(`Enviamos um link para ${email}. Ele vale por 30 minutos. Confira também o spam.`);
+    } catch (err) {
+      setResetState('idle');
+      setResetMessage(apiErrorMessage(err, 'Não foi possível enviar o e-mail. Tente novamente.'));
+    }
+  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -89,6 +106,26 @@ export function LoginPage() {
           >
             {loading ? 'Entrando...' : 'Entrar'}
           </button>
+
+          <div className="text-center">
+            {resetState === 'sent' ? (
+              <p className="text-sm text-gavioes-yellow font-body" role="status">{resetMessage}</p>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={handleForgotPassword}
+                  disabled={resetState === 'sending'}
+                  className="text-sm text-gavioes-white/60 hover:text-gavioes-yellow font-body underline-offset-2 hover:underline disabled:opacity-50"
+                >
+                  {resetState === 'sending' ? 'Enviando e-mail...' : 'Esqueci minha senha'}
+                </button>
+                {resetMessage && (
+                  <p className="text-red-400 text-sm font-body mt-2" role="alert">{resetMessage}</p>
+                )}
+              </>
+            )}
+          </div>
         </form>
       </div>
     </div>

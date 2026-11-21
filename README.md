@@ -97,6 +97,24 @@ Credenciais **apenas do ambiente local** (perfil `dev` e Docker Compose):
 Em produção não há senha padrão: defina `ADMIN_PASSWORD` (ou `ADMIN_PASSWORD_HASH`). Sem
 nenhuma das duas, todo login é recusado.
 
+### Esqueci minha senha
+
+O sistema tem um único usuário, então o link "Esqueci minha senha" da tela de login envia
+**sempre** um link de redefinição para o e-mail configurado em `PASSWORD_RESET_EMAIL`
+(padrão `jlucasd01@gmail.com`). O link vale 30 minutos e só pode ser usado uma vez; ao abri-lo,
+a tela **Nova senha** grava a senha escolhida no banco (BCrypt), e ela passa a valer **no lugar**
+de `ADMIN_PASSWORD` / `ADMIN_PASSWORD_HASH`. Para voltar à senha do ambiente, apague a linha
+da tabela `credencial_admin`.
+
+O envio precisa de um SMTP. Com o Gmail (conta com verificação em duas etapas ativa):
+
+1. Acesse <https://myaccount.google.com/apppasswords>, crie uma senha de app chamada
+   "Gavioes FC" e copie os 16 caracteres.
+2. No Render, defina `MAIL_HOST=smtp.gmail.com`, `MAIL_PORT=587`, `MAIL_USERNAME=<seu
+   gmail>` e `MAIL_PASSWORD=<senha de app>`.
+
+Sem `MAIL_HOST`, o botão informa que o envio de e-mail não está configurado.
+
 ### Frontend (Desenvolvimento)
 
 ```bash
@@ -228,6 +246,11 @@ O algoritmo de balanceamento segue estes passos:
 | `ADMIN_USERNAME` | Usuário do login | `admin` |
 | `ADMIN_PASSWORD` | Senha do login (produção: obrigatória se não houver hash) | — (`admin123` só no perfil dev) |
 | `ADMIN_PASSWORD_HASH` | Alternativa: hash BCrypt da senha (tem prioridade sobre `ADMIN_PASSWORD`) | — |
+| `PASSWORD_RESET_EMAIL` | Destino do link de "Esqueci minha senha" | `jlucasd01@gmail.com` |
+| `PASSWORD_RESET_MINUTES` | Validade do link de redefinição | `30` |
+| `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | SMTP usado para enviar o link (vazio desliga o envio) | — / `587` |
+| `MAIL_FROM` | Remetente do e-mail | igual a `MAIL_USERNAME` |
+| `FRONTEND_URL` | Base do link de redefinição; vazio usa a origem da requisição (uma das `CORS_ORIGINS`) | — |
 | `FIREBASE_CREDENTIALS` | JSON da conta de serviço do Firebase (cru ou base64); vazio desliga o push | — |
 | `CRON_SECRET` | Segredo do disparo externo `POST /api/notificacoes/aniversarios/disparar` | — |
 | `BIRTHDAY_TIME` | Hora (HH:mm) a partir da qual o push diário de aniversários é enviado | `07:00` |

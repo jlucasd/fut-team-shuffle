@@ -5,12 +5,39 @@ spring:
   profiles:
     active: dev
 
+  mail:
+    # SMTP used by "Esqueci minha senha". Empty host = e-mail disabled (the link is only logged).
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+          connectiontimeout: 10000
+          timeout: 10000
+          writetimeout: 10000
+
 app:
   auth:
     username: ${ADMIN_USERNAME:admin}
     # Set ONE of them in production. Neither set = every login is rejected.
     password: ${ADMIN_PASSWORD:}
     password-hash: ${ADMIN_PASSWORD_HASH:}
+    # "Esqueci minha senha": the reset link is always e-mailed to this address
+    # (single-user system). A password set through it is stored in the database
+    # and takes precedence over ADMIN_PASSWORD / ADMIN_PASSWORD_HASH.
+    reset:
+      email: ${PASSWORD_RESET_EMAIL:jlucasd01@gmail.com}
+      from: ${MAIL_FROM:${MAIL_USERNAME:}}
+      token-minutes: ${PASSWORD_RESET_MINUTES:30}
+
+  frontend:
+    # Base URL of the reset link. Empty = the request's Origin (must be a CORS origin).
+    url: ${FRONTEND_URL:}
 
   firebase:
     # Service-account JSON from Firebase (raw or base64). Empty = push disabled.
